@@ -18,4 +18,4 @@ Example: notify a channel when a deployment fails, or log every imported documen
 - Umbraco.Automate 19
 - .NET 11.0
 
-Upgrading from version 18? Automations and folders no longer use `.uda` files. See "Upgrading from version 18" in the [README](https://github.com/umbraco/Umbraco.Deploy.Automate/blob/main/README.md).
+Upgrading from version 18? Automations and folders no longer use `.uda` files. See "Upgrading from version 18" in the [README](https://github.com/umbraco/Umbraco.Deploy.Automate/blob/release-19.0.0/README.md#upgrading-from-version-18).
