@@ -10,8 +10,8 @@ Umbraco.Deploy.Automate is the integration package between **Umbraco Deploy** an
 2. **Automate triggers backed by Deploy notifications** — `[Trigger]`-annotated classes that turn Deploy's CMS notifications (task completed/failed, artifact exported/imported, etc.) into automation-flow triggers.
 3. **Automate actions that call Deploy** — `[Action]`-annotated classes that let an automation step kick off a Deploy content transfer, queue an item, or trigger a restore.
 
-- **Target framework**: `net11.0` on `v19/dev` (`Directory.Build.props:3`), SDK pinned via `global.json` to `11.0.100` (`rollForward: latestFeature`). `main` (v18) and `support/17.x` stay on `net10.0`.
-- **Requires** (`v19/dev`): .NET 11, Umbraco CMS 19 (currently `19.0.0`), Umbraco Deploy `[19.0.0, 19.999.999)`, Umbraco.Automate `[19.0.0, 19.999.999)`. `main` (v18) needs .NET 10, CMS 18.x, Deploy `[18.2.0, 18.999.999)` and Automate 18.0+.
+- **Target framework**: `net11.0` on `main` (`Directory.Build.props:3`), SDK pinned via `global.json` to `11.0.100` (`rollForward: latestFeature`). `support/18.x` (v18) and `support/17.x` (v17) stay on `net10.0`.
+- **Requires** (`main`): .NET 11, Umbraco CMS 19 (currently `19.0.0`), Umbraco Deploy `[19.0.0, 19.999.999)`, Umbraco.Automate `[19.0.0, 19.999.999)`. `support/18.x` (v18) needs .NET 10, CMS 18.x, Deploy `[18.2.0, 18.999.999)` and Automate 18.0+.
 - **Project SDK**: `Microsoft.NET.Sdk.Razor` (not the plain SDK) — this package ships static web assets (`wwwroot/`) under `App_Plugins/Umbraco.Deploy.Automate`, even though there's no Razor markup; the Razor SDK is what makes `StaticWebAssetBasePath` and the client-asset build targets work.
 - **Nullable + implicit usings**: enabled repo-wide (`Directory.Build.props:8-9`).
 - **No demo site** — unlike some sibling Automate satellites, this repo does not carry a `demo/` Umbraco instance. There's nothing to `dotnet run`; verification is unit tests plus manual testing against a real Umbraco Deploy + Automate install.
@@ -78,7 +78,7 @@ dotnet build Umbraco.Deploy.Automate.slnx -p:UseProjectReferences=false
 dotnet pack Umbraco.Deploy.Automate.slnx --configuration Release -p:UseProjectReferences=false
 ```
 
-Forgetting this flag when the sibling checkout isn't present is harmless (the `Exists()` condition falls back to the package reference automatically), but if the sibling checkout *is* present and stale/on the wrong branch, you'll silently build against the wrong Automate.Core version — always pass `-p:UseProjectReferences=false` when you want a clean, reproducible build. On `v19/dev` this matters more: a sibling checkout on a v18 branch would build against Automate 18 instead of the `[19.0.0, 19.999.999)` package.
+Forgetting this flag when the sibling checkout isn't present is harmless (the `Exists()` condition falls back to the package reference automatically), but if the sibling checkout *is* present and stale/on the wrong branch, you'll silently build against the wrong Automate.Core version — always pass `-p:UseProjectReferences=false` when you want a clean, reproducible build. On `main` this matters more: a sibling checkout on a v18 branch would build against Automate 18 instead of the `[19.0.0, 19.999.999)` package.
 
 ### Test
 
@@ -98,13 +98,13 @@ Packing regenerates `src/Umbraco.Deploy.Automate/appsettings-schema.Umbraco.Depl
 
 ### Versioning
 
-Version comes from Nerdbank.GitVersioning (`version.json`), not the csproj. Current baseline: `19.0.0` on `v19/dev` (`main` has its own, see `version.json` there). `publicReleaseRefSpec` only treats `main`, `hotfix/*`, and `release/*` as public releases — builds from any other branch (`v19/dev`, feature branches, `dev`, PR builds) get a non-release semver with a git-height suffix. Read `PackageVersion`, not NBGV's `NuGetPackageVersion` (format from Umbraco.GitVersioning.Extensions). A `release/*` build packs the bare `version.json` version (`19.0.0`).
+Version comes from Nerdbank.GitVersioning (`version.json`), not the csproj. Current baseline: `19.0.0` on `main` (`support/18.x` and `support/17.x` have their own, see `version.json` there). `publicReleaseRefSpec` only treats `main`, `hotfix/*`, and `release/*` as public releases — builds from any other branch (`support/*`, feature branches, `dev`, PR builds) get a non-release semver with a git-height suffix. Read `PackageVersion`, not NBGV's `NuGetPackageVersion` (format from Umbraco.GitVersioning.Extensions). A `release/*` build packs the bare `version.json` version (`19.0.0`).
 
 ### Environment setup
 
-- .NET SDK 11.0.100+ on `v19/dev` (`global.json`; `main` and `support/17.x` pin 10.0.100)
+- .NET SDK 11.0.100+ on `main` (`global.json`; `support/18.x` and `support/17.x` pin 10.0.100)
 - No database, no appsettings to configure, no user secrets — this is a library package, not a runnable app.
-- `nuget.config` on `v19/dev`: nuget.org only. CMS, Licenses, Deploy and Automate 19.0.0 are all on nuget.org, so there is no MyGet source. `<packageSourceMapping>` maps `Umbraco`, `Umbraco.*` and `*` to nuget.org, and its `<clear />` stops NuGet merging mappings from a parent checkout's `nuget.config` (a worktree under `.claude/worktrees` sits inside another line's checkout). `main` and `support/17.x` keep their own `nuget.config` files, so check the file on the branch you're on.
+- `nuget.config` on `main`: nuget.org only. CMS, Licenses, Deploy and Automate 19.0.0 are all on nuget.org, so there is no MyGet source. `<packageSourceMapping>` maps `Umbraco`, `Umbraco.*` and `*` to nuget.org, and its `<clear />` stops NuGet merging mappings from a parent checkout's `nuget.config` (a worktree under `.claude/worktrees` sits inside another line's checkout). `support/18.x` and `support/17.x` keep their own `nuget.config` files, so check the file on the branch you're on.
 
 ## Style Guide
 
@@ -145,26 +145,26 @@ Deploy import/restore failures use **fail-fast validation with a message naming 
 
 ### Branch model
 
-- `main` = current CMS major line (**v18**, version in `version.json` on that branch).
-- `v19/dev` = the **v19** line (CMS 19, Automate 19 and Deploy 19 are stable; `version.json` → `19.0.0`, floors `[19.0.0, 19.999.999)`). Long-lived like `main` and `support/17.x`: pushes to it build but never publish. A release is cut from `v19/dev` as `release/YYYY.MM.N`, published from that branch to MyGet and NuGet.org, then merged back into `v19/dev`. `19.0.0-rc1` shipped earlier as a pre-release. Whether `main` becomes the v19 line is not decided yet.
-- `support/17.x` = previous CMS major line (**v17**), checked out as a persistent git worktree at `.claude/worktrees/support-17.x` in this local clone — use that worktree for v17 work rather than switching branches in the primary checkout.
-- `dev` exists as a branch but is not part of the documented release flow described below; treat `main`, `v19/dev` and `support/17.x` as the live lines.
-- Feature branches observed in this repo: `feature/*`, `fix/*`, `chore/*` (e.g. `fix/control-flow-step-deploy-validation`, `fix/control-flow-step-deploy-validation-17x` — the same fix ported to both lines).
+- `main` = current CMS major line (**v19**: CMS 19, Automate 19 and Deploy 19; `version.json` → `19.0.0`, floors `[19.0.0, 19.999.999)`). GitHub's Latest release comes from `main`. Pushes to it build but never publish. `19.0.0` is not released yet: it is cut from `main` as the first v19 stable. `19.0.0-rc1` shipped earlier as a pre-release, cut from the former `v19/dev` line (retired on 10-12-2026).
+- `support/18.x` = previous CMS major line (**v18**, version in `version.json` on that branch; the old `main`, branched at `a2d6ea1`). For v18 work, add a worktree such as `.claude/worktrees/support-18.x` (`git worktree add .claude/worktrees/support-18.x support/18.x`) rather than switching branches in the primary checkout.
+- `support/17.x` = the **v17** line, checked out as a persistent git worktree at `.claude/worktrees/support-17.x` in this local clone — use that worktree for v17 work rather than switching branches in the primary checkout.
+- `dev` exists as a branch but is not part of the documented release flow described below; treat `main`, `support/18.x` and `support/17.x` as the live lines.
+- Feature branches observed in this repo: `feature/*`, `fix/*`, `chore/*` (e.g. `fix/control-flow-step-deploy-validation`, `fix/control-flow-step-deploy-validation-17x` — the same fix ported to each line).
 - No `.github/pull_request_template.md`, `CONTRIBUTING.md`, or `.editorconfig` exist in this repo — there is no written PR/commit convention document. Infer style from `git log`: commits follow a loose Conventional Commits pattern (`fix(connectors): ...`, `feat(deploy): ...`, `docs: ...`, `chore(release): ...`, `build(deps): ...`, `ci: ...`) and merge commits are `Merge pull request #N from umbraco/<branch>`.
 
 ### Release process
 
-Releases are cut as `release/YYYY.MM.N` branches, where `N` is a **counter shared across all CMS lines** in a given month (e.g. `release/2026.07.1` for a v18 release and `release/2026.07.2` for a v17 release in the same month — not independent per-line counters).
+Releases are cut as `release/YYYY.MM.N` branches, where `N` is a **counter shared across all CMS lines** in a given month (e.g. `release/2026.07.1` for a v19 release and `release/2026.07.2` for a v18 release in the same month — not independent per-line counters). A release branch is cut from `main` (v19), `support/18.x` (v18) or `support/17.x` (v17).
 
-1. **Cut the release branch** — bump the `Directory.Packages.props` Automate package ranges to `[X.0.0, X.999.999)` for the target major `X` (this makes NuGet resolve to the stable floor instead of a prerelease). Leave the Deploy range on its own floor (`[18.2.0, 18.999.999)` on v18: `ITreeServiceConnector` does not exist in 18.0; `[19.0.0, 19.999.999)` on v19). Bump `version.json` to the target stable version. On v19 the skill cuts from `v19/dev`, which already holds the stable floors and `19.0.0`, so the release commit is empty (`git commit --allow-empty`). This repo has a project-local skill for it: `.claude/skills/release-management/SKILL.md` — read it for the exact steps rather than re-deriving them; it's intentionally a "light" version of the core Automate release-management skill (single product here, no changelog, no manifest).
-2. **CI builds, tests and publishes.** `azure-pipelines.yml` triggers on push to `release/*` (and `main`, `dev`, `v19/dev`, `hotfix/*`, `feature/*`) and extends the shared Umbraco.Build template (see CI/CD summary). On `release/*`/`hotfix/*` it also runs the SBOM stage, then **Prerelease** pushes the package to MyGet (`MyGet - Pre-releases` service connection) and **Release** pushes it to NuGet.org (`NuGet`, the Umbraco.Build template default: the pipeline passes no `nuget_service_connection`) after a manual approval in the run. A v19 release takes the same path.
+1. **Cut the release branch** — bump the `Directory.Packages.props` Automate package ranges to `[X.0.0, X.999.999)` for the target major `X` (this makes NuGet resolve to the stable floor instead of a prerelease). Leave the Deploy range on its own floor (`[18.2.0, 18.999.999)` on v18: `ITreeServiceConnector` does not exist in 18.0; `[19.0.0, 19.999.999)` on v19). Set `version.json` to the next unpublished version for the line (check both feeds); if nothing changes, the release commit is empty (`git commit --allow-empty`), as for the first v19 stable cut from `main`, which already holds the stable floors and `19.0.0`. This repo has a project-local skill for it: `.claude/skills/release-management/SKILL.md` — read it for the exact steps rather than re-deriving them; it's intentionally a "light" version of the core Automate release-management skill (single product here, no changelog, no manifest).
+2. **CI builds, tests and publishes.** `azure-pipelines.yml` triggers on push to `release/*` (and `main`, `support/*`, `dev`, `hotfix/*`, `feature/*`) and extends the shared Umbraco.Build template (see CI/CD summary). On `release/*`/`hotfix/*` it also runs the SBOM stage, then **Prerelease** pushes the package to MyGet (`MyGet - Pre-releases` service connection) and **Release** pushes it to NuGet.org (`NuGet`, the Umbraco.Build template default: the pipeline passes no `nuget_service_connection`) after a manual approval in the run. Every line takes the same path.
 3. **Approve the Release stage** ("Wait for manual approval") in the release branch's run to push to NuGet.org.
 4. **After both publish stages are green**, run the repo's other project-local skill, `.claude/skills/post-release-cleanup/SKILL.md`. It:
-   - merges the release branch into its own line (`main`, `support/17.x` or `v19/dev`; a v19 release never goes to `main` while `main` is v18) with `--no-ff`;
+   - merges the release branch back into the line it was cut from (`main`, `support/18.x` or `support/17.x`) with `--no-ff`;
    - tags the merge commit `release-<version>` (e.g. `release-18.0.0`, `release-19.0.0`);
-   - creates a GitHub Release with `gh release create <tag> --target <branch> --generate-notes`, adding `--latest=false` for a non-default line such as `support/17.x` or `v19/dev` (while `main` is v18);
-   - bumps `version.json` on the target branch (patch bump after a stable release, e.g. `19.0.0` → `19.0.1` on `v19/dev`);
-   - deletes the release branch, local and remote, and never deletes `v19/dev`.
+   - creates a GitHub Release with `gh release create <tag> --target <branch> --generate-notes`, adding `--latest=false` for the support lines (`support/18.x`, `support/17.x`) so they don't replace the v19 release as Latest;
+   - bumps `version.json` on the target branch (patch bump after a stable release, e.g. `19.0.0` → `19.0.1` on `main`);
+   - deletes the release branch, local and remote.
 
    The pipeline sets no `github_release_connection`, so it creates no GitHub Release itself.
 
@@ -175,8 +175,8 @@ Do not attempt to shortcut this by publishing from a feature branch or skipping 
 - `azure-pipelines.yml` extends `devops/templates/azure-pipelines-template.yml` from the shared `umbraco/Umbraco.Build` repo: `BuildAndPack` stage (restore, build, pack, publish `nupkg` + `build_output` artifacts; on agents the sibling Automate repo isn't there, so `UseProjectReferences` falls back to the `Umbraco.Automate.Core` package) → `Test` stage (downloads `build_output`, runs `dotnet test`, publishes VSTest results).
 - `GenerateSBOM` stage on `release/*`/`hotfix/*` only: `umbraco-sbom` with a license policy check (a violation fails the run), uploaded to Dependency-Track as `Umbraco.Deploy.Automate v<major>`. Tick **Generate SBOM and check licenses** at queue time to check another branch without uploading.
 - `Prerelease` (MyGet) and `Release` (NuGet.org, after approval) stages on `release/*`/`hotfix/*` only. Every other branch skips both — `main` is a public release in `version.json` too, so `azure-pipelines.yml` gates them by branch rather than leaving the template's `auto`. The queue-time **Prerelease to MyGet** / **Release to NuGet.org** parameters override this (e.g. `nightly` pushes a `main` build to the MyGet nightly feed).
-- `v19/dev` builds (push trigger and PR target) but never publishes: it isn't a `release/*` or `hotfix/*` branch.
-- PR trigger targets `main`, `dev` and `v19/dev`; `support/17.x` isn't listed.
+- `main` and `support/*` build (push trigger) but never publish: they aren't `release/*` or `hotfix/*` branches.
+- PR trigger targets `main`, `dev` and `support/*`. Azure Pipelines reads the YAML from the pushed or PR source branch, so `support/*` builds only once each support branch carries these triggers. Porting the triggers, release skills and branch model to `support/18.x` and `support/17.x` is pending, by PR.
 
 ## Edge Cases
 

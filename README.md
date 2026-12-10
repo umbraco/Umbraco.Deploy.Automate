@@ -29,6 +29,8 @@ dotnet add package Umbraco.Deploy.Automate
 | Umbraco Deploy | 19 |
 | Umbraco Automate | 19 |
 
+Looking for version 18 or 17? They live on the `support/18.x` and `support/17.x` branches.
+
 ### Upgrading from version 18
 
 **Important:** automations and folders no longer write `.uda` files, and Deploy 19 ignores the ones you already have. Do these steps in order:
