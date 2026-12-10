@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Umbraco.Automate.Core.Actions;
 using Umbraco.Cms.Core.Deploy;
+using Umbraco.Deploy.Automate.Extensions;
 using Umbraco.Deploy.Core.Configuration.DeployConfiguration;
 using Umbraco.Deploy.Core.Environments;
 using Umbraco.Deploy.Core.Exceptions;
@@ -71,8 +72,8 @@ public sealed class TriggerRestoreAction : ActionBase<TriggerRestoreSettings, Tr
                 StepRunErrorCategory.Validation));
         }
 
-        var sourceApiUrl = new Uri(settings.SourceUrl.TrimEnd('/') + DeployAutomateConstants.EnvironmentApi.RootPath);
-        sourceEnvironment.SetUri(sourceApiUrl);
+        // Point at the source's Deploy environment API (see UseEnvironmentApi)
+        sourceEnvironment.UseEnvironmentApi();
 
         // Build the restore entity type sets from the registered transfer entity types,
         // honoring each registration's restore options — the public equivalent of the
