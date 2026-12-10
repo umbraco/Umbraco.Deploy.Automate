@@ -176,7 +176,7 @@ Do not attempt to shortcut this by publishing from a feature branch or skipping 
 - `GenerateSBOM` stage on `release/*`/`hotfix/*` only: `umbraco-sbom` with a license policy check (a violation fails the run), uploaded to Dependency-Track as `Umbraco.Deploy.Automate v<major>`. Tick **Generate SBOM and check licenses** at queue time to check another branch without uploading.
 - `Prerelease` (MyGet) and `Release` (NuGet.org, after approval) stages on `release/*`/`hotfix/*` only. Every other branch skips both — `main` is a public release in `version.json` too, so `azure-pipelines.yml` gates them by branch rather than leaving the template's `auto`. The queue-time **Prerelease to MyGet** / **Release to NuGet.org** parameters override this (e.g. `nightly` pushes a `main` build to the MyGet nightly feed).
 - `main` and `support/*` build (push trigger) but never publish: they aren't `release/*` or `hotfix/*` branches.
-- PR trigger targets `main`, `dev` and `support/*`. Azure Pipelines reads the YAML from the pushed or PR source branch, so `support/*` builds only once each support branch carries these triggers. Porting the triggers, release skills and branch model to `support/18.x` and `support/17.x` is pending, by PR.
+- PR trigger targets `main`, `dev` and `support/*`. Azure Pipelines reads the YAML from the pushed or PR source branch, so each line needs its own copy of the triggers: `main`, `support/18.x` and `support/17.x` each carry them (ported in #32 and #33).
 
 ## Edge Cases
 
