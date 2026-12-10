@@ -162,7 +162,7 @@ Releases are cut as `release/YYYY.MM.N` branches, where `N` is a **counter share
 4. **After both publish stages are green**, run the repo's other project-local skill, `.claude/skills/post-release-cleanup/SKILL.md`. It:
    - merges the release branch back into the line it was cut from (`main`, `support/18.x` or `support/17.x`) with `--no-ff`;
    - tags the merge commit `release-<version>` (e.g. `release-18.0.0`, `release-19.0.0`);
-   - creates a GitHub Release with `gh release create <tag> --target <branch> --generate-notes`, adding `--latest=false` for the support lines (`support/18.x`, `support/17.x`) so they don't replace the v19 release as Latest;
+   - creates a GitHub Release with `gh release create <tag> --title "<version>" --target <branch> --generate-notes`, adding `--latest=false` for the support lines (`support/18.x`, `support/17.x`) so they don't replace the v19 release as Latest;
    - bumps `version.json` on the target branch (patch bump after a stable release, e.g. `19.0.0` → `19.0.1` on `main`);
    - deletes the release branch, local and remote.
 
