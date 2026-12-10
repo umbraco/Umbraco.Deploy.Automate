@@ -84,7 +84,7 @@ Forgetting this flag when the sibling checkout isn't present is harmless (the `E
 dotnet test Umbraco.Deploy.Automate.slnx --configuration Release
 ```
 
-148 unit tests (the most of any Automate satellite) — `xunit` + `Shouldly` + `Moq`, no integration test project. CI runs this on Windows, Linux, and macOS in a matrix for `main`, `release/*` and `hotfix/*` builds (Linux only for PRs and feature branches; the shared Umbraco.Build template's Test stage).
+163 unit tests (the most of any Automate satellite) — `xunit` + `Shouldly` + `Moq`, no integration test project. CI runs this on Windows, Linux, and macOS in a matrix for `main`, `release/*` and `hotfix/*` builds (Linux only for `support/*`, `dev`, PRs and feature branches; the shared Umbraco.Build template's Test stage).
 
 ### Pack
 
@@ -96,13 +96,13 @@ Packing regenerates `src/Umbraco.Deploy.Automate/appsettings-schema.Umbraco.Depl
 
 ### Versioning
 
-Version comes from Nerdbank.GitVersioning (`version.json`), not the csproj. This branch is `support/17.x` (v17): its version is `17.1.1`, in `version.json` on this branch; `main` is v19. `publicReleaseRefSpec` only treats `main`, `hotfix/*`, and `release/*` as public releases — builds from any other branch (`support/*`, feature branches, `dev`, PR builds) get a non-release semver with a git-height suffix. Read `PackageVersion`, not NBGV's `NuGetPackageVersion`.
+Version comes from Nerdbank.GitVersioning (`version.json`), not the csproj. This branch is `support/17.x` (v17): its version is `17.1.1`, in `version.json` on this branch; `main` is v19. `publicReleaseRefSpec` only treats `main`, `hotfix/*`, and `release/*` as public releases — builds from any other branch (`support/*`, feature branches, `dev`, PR builds) get a non-release semver with a git-height suffix. Read `PackageVersion`, not NBGV's `NuGetPackageVersion` (format from Umbraco.GitVersioning.Extensions).
 
 ### Environment setup
 
 - .NET SDK 10.0.100+ (`global.json`); `main` (v19) pins 11.0.100
 - No database, no appsettings to configure, no user secrets — this is a library package, not a runnable app.
-- `nuget.config` sources nuget.org plus two MyGet feeds (Umbraco Nightly, Umbraco Prereleases) with package source mapping restricting `Umbraco*` packages to all three in preference order (prereleases → nightly → nuget.org). If you need a specific Automate/Deploy prerelease build, it'll resolve from one of the MyGet feeds automatically — no manual feed switching required.
+- `nuget.config` sources nuget.org plus the Umbraco Nightly MyGet feed, with package source mapping allowing `Umbraco*` packages from both. If you need a specific Automate/Deploy nightly build, it'll resolve from the MyGet feed automatically — no manual feed switching required.
 
 ## Style Guide
 
@@ -209,5 +209,5 @@ Do not attempt to shortcut this by publishing from a feature branch or skipping 
 - **Known limitation: only 3 of the 3 "have" actions exist; 5 more are speculative.** README's "Future work" table lists Export Artifact, Import Artifact, Restore from Disk, Validate Schema, Queue Deploy Task as *not yet implemented* — don't assume they exist or start implementing them without confirming the request, since they're explicitly aspirational.
 - **Config schema is generated, not hand-maintained.** `src/Umbraco.Deploy.Automate/appsettings-schema.Umbraco.Deploy.Automate.json` is regenerated on every build from `DeployAutomateSchema.cs` (a marker type) via the `Umbraco.JsonSchema.Extensions` package (`Umbraco.Deploy.Automate.csproj:46-60`, pinned via `PackageVersion Update` at the bottom of the same file — note it's set twice, once centrally in `Directory.Packages.props:10` and once locally overriding in the csproj itself at lines 108-116, which is intentional: the csproj pin exists so `PrivateAssets`/`IncludeAssets` can be attached to that specific reference). Never hand-edit the generated JSON file; change `DeployAutomateSettings.cs`/`DeployAutomateSchema.cs` instead.
 - **History**: this package used to be `Umbraco.Automate.Deploy`, living inside the `Umbraco.Automate` monorepo. It was extracted into its own repo so the whole Deploy⇄Automate integration (both directions: Automate-entities-through-Deploy AND Deploy-events-into-Automate) ships as a single installable package rather than being split across two repos.
-- **This repo has 148 unit tests — the most of any Automate satellite** — but coverage is uneven: `Connectors/ServiceConnectors/`, `Triggers/`, and `Workspaces/` are well covered; `Actions/`, `Artifacts/`, and `NotificationHandlers/` have none. Weigh this when assessing risk of a change in those folders.
+- **This repo has 163 unit tests — the most of any Automate satellite** — but coverage is uneven: `Connectors/ServiceConnectors/`, `Triggers/`, and `Workspaces/` are well covered; `Actions/`, `Artifacts/`, and `NotificationHandlers/` have none. Weigh this when assessing risk of a change in those folders.
 - **No secrets, no auth code, no SQL in this package** — it's a domain-translation adapter over two other products' SDKs. The only "security-adjacent" logic is the sensitive-settings stripping described above, which is about *not leaking connection secrets into deploy artifacts written to disk/source control*, not authentication/authorization.
