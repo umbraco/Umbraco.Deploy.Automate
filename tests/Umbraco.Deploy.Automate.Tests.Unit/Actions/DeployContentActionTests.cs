@@ -10,6 +10,7 @@ using Umbraco.Deploy.Core.Configuration;
 using Umbraco.Deploy.Core.Configuration.DeployConfiguration;
 using Umbraco.Deploy.Core.Configuration.DeployProjectConfiguration;
 using Umbraco.Deploy.Core.Environments;
+using Umbraco.Deploy.Infrastructure.Core;
 using Umbraco.Deploy.Infrastructure.Disk;
 using Umbraco.Deploy.Infrastructure.Environments;
 using Umbraco.Deploy.Infrastructure.Transfer;
@@ -64,6 +65,41 @@ public class DeployContentActionTests
         ActionResult result = await ExecuteDeployContentAsync(Live.Url);
 
         result.ErrorCategory.ShouldBe(StepRunErrorCategory.ConfigurationError);
+    }
+
+    [Theory]
+    [InlineData("https://LIVE.example.com")]
+    [InlineData("https://live.example.com/")]
+    [InlineData("https://live.example.com/?token=abc")]
+    [InlineData("https://live.example.com/umbraco/backoffice/deploy/environment")]
+    public async Task DeployContent_ToAWorkspace_UsesItsEnvironmentApi(string targetUrl)
+    {
+        IEnvironmentInfo? target = null;
+        _hostingEnvironment.Setup(x => x.ApplicationMainUrl).Returns(new Uri("https://source.example.com"));
+        _workItemFactory
+            .Setup(x => x.CreateSourceDeploy(
+                It.IsAny<CurrentEnvironment>(),
+                It.IsAny<Uri>(),
+                It.IsAny<IEnvironmentInfo>(),
+                It.IsAny<IEnumerable<UdiWithOptions>>(),
+                It.IsAny<ISet<string>>(),
+                It.IsAny<ISet<string>>(),
+                It.IsAny<ISet<string>>(),
+                It.IsAny<bool>()))
+            .Callback<CurrentEnvironment, Uri, IEnvironmentInfo, IEnumerable<UdiWithOptions>, ISet<string>, ISet<string>, ISet<string>, bool>(
+                (_, _, environment, _, _, _, _, _) => target = environment)
+            .Throws(new InvalidOperationException("stop"));
+
+        try
+        {
+            await ExecuteDeployContentAsync(targetUrl);
+        }
+        catch (InvalidOperationException)
+        {
+            // Thrown by the work item factory once the target environment has been captured
+        }
+
+        target.ShouldNotBeNull().Uri.ToString().ShouldBe("https://live.example.com" + DeployAutomateConstants.EnvironmentApi.RootPath);
     }
 
     // The registry Deploy keeps the transfer types in is process-wide, and the Automation type is only
