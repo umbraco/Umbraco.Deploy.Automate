@@ -169,6 +169,14 @@ public sealed class DeployContentAction : ActionBase<DeployContentSettings, Depl
                 StepRunErrorCategory.Validation));
         }
 
+        // Point at the environment API of the resolved workspace, which carries the configured scheme,
+        // host and port instead of the URL that was received (like Deploy's own workspace resolution does).
+        // A URL that already ends with the API path is left as is, so it isn't doubled.
+        if (!targetEnvironment.Uri.AbsolutePath.TrimEnd('/').EndsWith(DeployAutomateConstants.EnvironmentApi.RootPath, StringComparison.OrdinalIgnoreCase))
+        {
+            targetEnvironment.SetUri(new Uri(targetEnvironment.Uri.ToString().TrimEnd('/') + DeployAutomateConstants.EnvironmentApi.RootPath));
+        }
+
         Uri? applicationMainUrl = _hostingEnvironment.ApplicationMainUrl;
         if (applicationMainUrl is null)
         {

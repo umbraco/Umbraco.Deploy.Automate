@@ -251,7 +251,7 @@ Run Deploy operations from an Automate flow.
 
 | Action | What it does |
 |---|---|
-| Deploy Content | Starts a deploy of the specified content to a target environment. It refuses the Baseline environment (Deploy's Baseline workspace) as a target, because Baseline can only be restored from. |
+| Deploy Content | Starts a deploy of the specified content to a target environment. Enter the target environment's URL as it's set up in Deploy, for example `https://live.mysite.com`. The scheme, host and port must match. It refuses the Baseline environment (Deploy's Baseline workspace) as a target, because Baseline can only be restored from. The step reports that the deploy has started. The transfer runs in the background, and its result shows in Deploy's History. |
 | Add To Queue | Adds a content item to a backoffice user's Deploy transfer queue |
 | Trigger Restore | Pulls and restores all deployable content from a source environment. Enter the source environment's URL as it's set up in Deploy, for example `https://live.mysite.com`. The scheme, host and port must match. Don't add a path such as `/umbraco`: it's kept, and the restore fails. A query string or fragment is dropped. |
 
