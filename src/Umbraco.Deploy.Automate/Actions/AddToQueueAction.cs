@@ -125,7 +125,7 @@ public sealed class AddToQueueAction : ActionBase<AddToQueueSettings, AddToQueue
         }
 
         var culture = string.IsNullOrWhiteSpace(settings.Culture) ? null : settings.Culture;
-        var queueItem = new QueueItem(udiRange, culture, releaseDate: null);
+        var queueItem = new QueueItem(udiRange, culture, publishTime: null);
 
         _transferQueue.Add(userId, queueItem);
 
