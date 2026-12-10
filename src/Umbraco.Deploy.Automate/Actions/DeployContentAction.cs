@@ -142,6 +142,9 @@ public sealed class DeployContentAction : ActionBase<DeployContentSettings, Depl
                 StepRunErrorCategory.Validation));
         }
 
+        // Point at the target's Deploy environment API (see UseEnvironmentApi)
+        targetEnvironment.UseEnvironmentApi();
+
         Uri? applicationMainUrl = _hostingEnvironment.ApplicationMainUrl;
         if (applicationMainUrl is null)
         {
