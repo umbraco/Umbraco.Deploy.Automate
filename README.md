@@ -232,9 +232,9 @@ Run Deploy operations from an Automate flow.
 
 | Action | What it does |
 |---|---|
-| Deploy Content | Starts a deploy of the specified content to a target environment. It refuses the Baseline environment (Deploy's Baseline workspace) as a target, because Baseline can only be restored from |
+| Deploy Content | Starts a deploy of the specified content to a target environment. Enter the environment's URL as it's set up in Deploy, for example `https://live.mysite.com`. The Deploy environment API URL (ending in `/umbraco/backoffice/deploy/environment`) also works. Any other path, such as `/umbraco`, is kept and the deploy fails. A query string or fragment is dropped. It refuses the Baseline environment (Deploy's Baseline workspace) as a target, because Baseline can only be restored from. The step reports that the deploy has started; the transfer itself runs in the background. |
 | Add To Queue | Adds a content item to a backoffice user's Deploy transfer queue |
-| Trigger Restore | Pulls and restores all deployable content from a source environment |
+| Trigger Restore | Pulls and restores all deployable content from a source environment. Enter the environment's URL as it's set up in Deploy, for example `https://live.mysite.com`. The Deploy environment API URL (ending in `/umbraco/backoffice/deploy/environment`) also works. Any other path, such as `/umbraco`, is kept and the restore fails. A query string or fragment is dropped. |
 
 ---
 
