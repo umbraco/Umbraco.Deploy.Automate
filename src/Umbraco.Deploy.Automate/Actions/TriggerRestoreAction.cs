@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using Umbraco.Automate.Core.Actions;
 using Umbraco.Cms.Core.DependencyInjection;
 using Umbraco.Cms.Core.Deploy;
+using Umbraco.Deploy.Automate.Extensions;
 using Umbraco.Deploy.Core.Configuration.DeployConfiguration;
 using Umbraco.Deploy.Core.Environments;
 using Umbraco.Deploy.Core.Exceptions;
@@ -96,10 +97,8 @@ public sealed class TriggerRestoreAction : ActionBase<TriggerRestoreSettings, Tr
                 StepRunErrorCategory.Validation));
         }
 
-        // Point at the environment API of the resolved workspace, which carries the configured scheme,
-        // host and port instead of the URL that was received (like Deploy's own restore does)
-        var sourceApiUrl = new Uri(sourceEnvironment.Uri.ToString().TrimEnd('/') + DeployAutomateConstants.EnvironmentApi.RootPath);
-        sourceEnvironment.SetUri(sourceApiUrl);
+        // Point at the environment API of the resolved workspace (configured scheme, host and port)
+        sourceEnvironment.UseEnvironmentApi();
 
         // Build the restore entity type sets from the registered transfer entity types,
         // honoring each registration's restore options — the public equivalent of the

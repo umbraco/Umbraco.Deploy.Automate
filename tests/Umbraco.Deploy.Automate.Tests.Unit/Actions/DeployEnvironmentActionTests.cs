@@ -118,6 +118,28 @@ public class DeployEnvironmentActionTests
         source!.Uri.ToString().ShouldBe("https://live.example.com" + DeployAutomateConstants.EnvironmentApi.RootPath);
     }
 
+    [Fact]
+    public async Task TriggerRestore_FromAWorkspaceUrlThatAlreadyHasTheEnvironmentApiPath_DoesNotRepeatThePath()
+    {
+        IEnvironmentInfo? source = null;
+        _workItemFactory
+            .Setup(x => x.CreateTargetRestore(
+                It.IsAny<CurrentEnvironment>(),
+                It.IsAny<IEnvironmentInfo>(),
+                It.IsAny<ISet<string>>(),
+                It.IsAny<ISet<string>>(),
+                It.IsAny<ISet<string>>(),
+                It.IsAny<ISet<string>>(),
+                It.IsAny<bool>()))
+            .Callback<CurrentEnvironment, IEnvironmentInfo, ISet<string>, ISet<string>, ISet<string>, ISet<string>, bool>(
+                (_, environment, _, _, _, _, _) => source = environment)
+            .Throws(new InvalidOperationException("stop"));
+
+        await ExecuteTriggerRestoreAsync("https://live.example.com" + DeployAutomateConstants.EnvironmentApi.RootPath);
+
+        source!.Uri.ToString().ShouldBe("https://live.example.com" + DeployAutomateConstants.EnvironmentApi.RootPath);
+    }
+
     // Obsolete overload kept for the 8-parameter constructor shipped in 18.1.0: it resolves the
     // entity types options from the static service provider and keeps the workspaces it was given.
 #pragma warning disable CS0618
