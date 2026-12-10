@@ -20,8 +20,7 @@ public class UmbracoAutomateConnectionServiceConnectorTreeTests
     public UmbracoAutomateConnectionServiceConnectorTreeTests()
     {
         // Deploy registers UDI types from the connectors' [UdiDefinition] at composition; no composition runs here.
-        UdiParser.RegisterUdiType(DeployAutomateConstants.UdiEntityType.Connection, UdiType.GuidUdi);
-
+        AutomateUdiTypes.Register();
         var settingsAccessorMock = new Mock<DeployAutomateSettingsAccessor>(MockBehavior.Strict, null!);
         settingsAccessorMock.Setup(x => x.Settings).Returns(new DeployAutomateSettings());
 
