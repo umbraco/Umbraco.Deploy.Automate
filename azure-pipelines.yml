@@ -4,8 +4,8 @@ trigger:
   branches:
     include:
       - main
-      - support/*
       - dev
+      - support/*
       - release/*
       - hotfix/*
       - feature/*
@@ -14,8 +14,8 @@ pr:
   branches:
     include:
       - main
-      - support/*
       - dev
+      - support/*
 
 resources:
   repositories:
