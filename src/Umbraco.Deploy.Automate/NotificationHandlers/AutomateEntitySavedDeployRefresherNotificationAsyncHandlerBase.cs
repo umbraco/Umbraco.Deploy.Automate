@@ -1,8 +1,8 @@
 using Umbraco.Automate.Core.Models;
-using Umbraco.Cms.Core.Events;
 using Umbraco.Cms.Core.Notifications;
 using Umbraco.Deploy.Core;
 using Umbraco.Deploy.Core.Connectors.ServiceConnectors;
+using Umbraco.Deploy.Core.NotificationHandlers;
 using Umbraco.Deploy.Infrastructure.Disk;
 using Umbraco.Extensions;
 
@@ -10,10 +10,11 @@ namespace Umbraco.Deploy.Automate.NotificationHandlers;
 
 /// <summary>
 /// Base class for handling saved notifications for Umbraco.Automate entities.
-/// Automatically writes artifacts to disk when entities are saved.
+/// Writes the artifacts to disk and updates their signatures, also during Deploy operations.
 /// </summary>
+// TODO (V20): Make this class internal.
 public abstract class AutomateEntitySavedDeployRefresherNotificationAsyncHandlerBase<TEntity, TNotification>
-    : INotificationAsyncHandler<TNotification>
+    : DeployRefresherNotificationAsyncHandlerBase<TEntity, TNotification>
     where TEntity : class, IAutomateEntity
     where TNotification : INotification
 {
@@ -35,8 +36,6 @@ public abstract class AutomateEntitySavedDeployRefresherNotificationAsyncHandler
         _diskEntityService = diskEntityService;
         _signatureService = signatureService;
         _entityType = entityType;
-
-        diskEntityService.RegisterDiskEntityType(entityType);
     }
 
     /// <summary>
@@ -45,12 +44,18 @@ public abstract class AutomateEntitySavedDeployRefresherNotificationAsyncHandler
     protected abstract TEntity GetEntity(TNotification notification);
 
     /// <inheritdoc />
-    public async Task HandleAsync(TNotification notification, CancellationToken cancellationToken)
-    {
-        var entity = GetEntity(notification);
+    /// <remarks>
+    /// Keeps only the last saved version of each entity, because a Deploy operation can save the same entity more than once
+    /// and Deploy stores the first signature per UDI.
+    /// </remarks>
+    protected override IEnumerable<TEntity> GetEntities(IEnumerable<TNotification> notifications)
+        => notifications.Select(GetEntity).Reverse().DistinctBy(x => x.Id);
 
+    /// <inheritdoc />
+    protected override async Task HandleAsync(IEnumerable<TEntity> entities, CancellationToken cancellationToken)
+    {
         var artifacts = await _serviceConnectorFactory
-            .GetArtifactsAsync(_entityType, [entity], new DictionaryCache(), cancellationToken)
+            .GetArtifactsAsync(_entityType, entities, new DictionaryCache(), cancellationToken)
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 

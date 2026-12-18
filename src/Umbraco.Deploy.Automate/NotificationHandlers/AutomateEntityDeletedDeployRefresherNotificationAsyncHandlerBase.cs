@@ -1,18 +1,19 @@
 using Umbraco.Automate.Core.Models;
 using Umbraco.Cms.Core;
-using Umbraco.Cms.Core.Events;
 using Umbraco.Cms.Core.Notifications;
 using Umbraco.Deploy.Core;
+using Umbraco.Deploy.Core.NotificationHandlers;
 using Umbraco.Deploy.Infrastructure.Disk;
 
 namespace Umbraco.Deploy.Automate.NotificationHandlers;
 
 /// <summary>
 /// Base class for handling deleted notifications for Umbraco.Automate entities.
-/// Automatically removes artifacts from disk when entities are deleted.
+/// Removes the artifacts from disk and clears their signatures, also during Deploy operations.
 /// </summary>
+// TODO (V20): Make this class internal.
 public abstract class AutomateEntityDeletedDeployRefresherNotificationAsyncHandlerBase<TEntity, TNotification>
-    : INotificationAsyncHandler<TNotification>
+    : DeployRefresherNotificationAsyncHandlerBase<Guid, TNotification>
     where TEntity : class, IAutomateEntity
     where TNotification : INotification
 {
@@ -31,8 +32,6 @@ public abstract class AutomateEntityDeletedDeployRefresherNotificationAsyncHandl
         _diskEntityService = diskEntityService;
         _signatureService = signatureService;
         _entityType = entityType;
-
-        diskEntityService.RegisterDiskEntityType(entityType);
     }
 
     /// <summary>
@@ -41,17 +40,20 @@ public abstract class AutomateEntityDeletedDeployRefresherNotificationAsyncHandl
     protected abstract Guid GetEntityId(TNotification notification);
 
     /// <inheritdoc />
-    public Task HandleAsync(TNotification notification, CancellationToken cancellationToken)
+    protected override IEnumerable<Guid> GetEntities(IEnumerable<TNotification> notifications)
+        => notifications.Select(GetEntityId).Distinct();
+
+    /// <inheritdoc />
+    protected override Task HandleAsync(IEnumerable<Guid> entities, CancellationToken cancellationToken)
     {
-        var entityId = GetEntityId(notification);
-        var udi = Udi.Create(_entityType, entityId);
+        var entityIds = entities.ToList();
 
         _diskEntityService.DeleteArtifacts(
-            [entityId],
+            entityIds,
             id => Udi.Create(_entityType, id),
             _ => $"Deleted {_entityType}");
 
-        _signatureService.ClearSignatures([udi]);
+        _signatureService.ClearSignatures(entityIds.Select(id => Udi.Create(_entityType, id)));
 
         return Task.CompletedTask;
     }
